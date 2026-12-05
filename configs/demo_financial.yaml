@@ -1,0 +1,42 @@
+# 合成财务披露数据（单位：亿元，仅用于演示与校验，非真实财报）
+#
+# PIT 的核心前提：同一 (symbol, report_period, item) 的多次披露 = 多个版本，
+# 绝不 UPDATE 覆盖。查询按 disclose_date <= as_of 取「当时能看到的最新版」。
+# expected_versions 用于质量校验：若有人误删旧版本，pit_restatement_lost 会报错。
+
+expected_versions:
+  "600519.SH|2023Q4|net_profit": 3
+  "600519.SH|2023Q4|revenue": 3
+  "000001.SZ|2023Q4|net_profit": 2
+  "300750.SZ|2024Q1|net_profit": 1
+
+disclosures:
+  # ── 600519.SH 2023 年报：首版 → 中报追溯修正 → 次年年报再修正 ──
+  - {symbol: "600519.SH", report_period: "2023Q4", disclose_date: "2024-04-15", statement_type: "annual", item: "net_profit", value: 747.0, note: "2023年报首版"}
+  - {symbol: "600519.SH", report_period: "2023Q4", disclose_date: "2024-04-15", statement_type: "annual", item: "revenue", value: 1505.0, note: "2023年报首版"}
+  - {symbol: "600519.SH", report_period: "2023Q4", disclose_date: "2024-04-15", statement_type: "annual", item: "total_assets", value: 2720.0, note: "2023年报首版"}
+  - {symbol: "600519.SH", report_period: "2023Q4", disclose_date: "2024-04-15", statement_type: "annual", item: "equity", value: 2150.0, note: "2023年报首版"}
+
+  - {symbol: "600519.SH", report_period: "2023Q4", disclose_date: "2024-08-20", statement_type: "annual", item: "net_profit", value: 735.0, note: "中报追溯调整（合并口径变更）"}
+  - {symbol: "600519.SH", report_period: "2023Q4", disclose_date: "2024-08-20", statement_type: "annual", item: "revenue", value: 1505.0, note: "中报追溯调整"}
+  - {symbol: "600519.SH", report_period: "2023Q4", disclose_date: "2024-08-20", statement_type: "annual", item: "total_assets", value: 2720.0, note: "中报追溯调整"}
+  - {symbol: "600519.SH", report_period: "2023Q4", disclose_date: "2024-08-20", statement_type: "annual", item: "equity", value: 2150.0, note: "中报追溯调整"}
+
+  - {symbol: "600519.SH", report_period: "2023Q4", disclose_date: "2025-04-10", statement_type: "annual", item: "net_profit", value: 730.0, note: "2024年报再次修正"}
+  - {symbol: "600519.SH", report_period: "2023Q4", disclose_date: "2025-04-10", statement_type: "annual", item: "revenue", value: 1498.0, note: "2024年报再次修正"}
+  - {symbol: "600519.SH", report_period: "2023Q4", disclose_date: "2025-04-10", statement_type: "annual", item: "total_assets", value: 2735.0, note: "2024年报再次修正"}
+  - {symbol: "600519.SH", report_period: "2023Q4", disclose_date: "2025-04-10", statement_type: "annual", item: "equity", value: 2162.0, note: "2024年报再次修正"}
+
+  # ── 000001.SZ 2023 年报：一次修正 ──
+  - {symbol: "000001.SZ", report_period: "2023Q4", disclose_date: "2024-03-20", statement_type: "annual", item: "net_profit", value: 464.0, note: "首版"}
+  - {symbol: "000001.SZ", report_period: "2023Q4", disclose_date: "2024-08-28", statement_type: "annual", item: "net_profit", value: 455.0, note: "追溯调整"}
+
+  # ── 300750.SZ 2024Q1：无修正基线 ──
+  - {symbol: "300750.SZ", report_period: "2024Q1", disclose_date: "2024-04-25", statement_type: "q1", item: "net_profit", value: 105.0, note: "首版（无修正）"}
+  - {symbol: "300750.SZ", report_period: "2024Q1", disclose_date: "2024-04-25", statement_type: "q1", item: "revenue", value: 797.0, note: "首版（无修正）"}
+
+  # ── 600001.SH 已退市：财报同样永久保留，不删除 ──
+  - {symbol: "600001.SH", report_period: "2023Q3", disclose_date: "2023-10-25", statement_type: "q3", item: "net_profit", value: 12.0, note: "退市股财报保留"}
+
+  # ── 000002.SZ 2023 年报 ──
+  - {symbol: "000002.SZ", report_period: "2023Q4", disclose_date: "2024-03-15", statement_type: "annual", item: "net_profit", value: 98.0, note: "首版"}
