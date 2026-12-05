@@ -1,0 +1,34 @@
+# 合成 Universe 数据：无网络即可验证「幸存者偏差」与「历史成分回溯」。
+#
+# 设计意图：
+#   600001.SH 在 2024-01-20 退市 → 若用「当前在市股票池」回测 1 月上旬，会漏掉它
+#   000002.SZ 自 2024-01-10 起被 ST → include_st=False 时应被排除
+#   000300.SH 在 2024-01-22 调出退市股、调入新股 → 今天成分 ≠ 历史成分
+# 其余 4 只与默认 demo 行情一致，保证回测 join 得上。
+
+instruments:
+  - {symbol: "600519.SH", name: "贵州茅台",  market: "SH", industry: "食品饮料", list_date: "2001-08-27"}
+  - {symbol: "000001.SZ", name: "平安银行",  market: "SZ", industry: "银行",     list_date: "1991-04-03"}
+  - {symbol: "300750.SZ", name: "宁德时代",  market: "SZ", industry: "电力设备", list_date: "2018-06-11"}
+  - {symbol: "688981.SH", name: "中芯国际",  market: "SH", industry: "电子",     list_date: "2020-07-16"}
+  - {symbol: "600001.SH", name: "邯郸钢铁",  market: "SH", industry: "钢铁",     list_date: "1998-01-22", delist_date: "2024-01-20", delist_reason: "吸收合并"}
+  - {symbol: "000002.SZ", name: "万科A",     market: "SZ", industry: "房地产",   list_date: "1991-01-29"}
+
+events:
+  - {symbol: "600519.SH", event_date: "2001-08-27", event_type: "ipo",    detail: "首次公开发行"}
+  - {symbol: "000001.SZ", event_date: "1991-04-03", event_type: "ipo",    detail: "首次公开发行"}
+  - {symbol: "300750.SZ", event_date: "2018-06-11", event_type: "ipo",    detail: "首次公开发行"}
+  - {symbol: "688981.SH", event_date: "2020-07-16", event_type: "ipo",    detail: "首次公开发行"}
+  - {symbol: "600001.SH", event_date: "1998-01-22", event_type: "ipo",    detail: "首次公开发行"}
+  - {symbol: "600001.SH", event_date: "2024-01-20", event_type: "delist", detail: "吸收合并退市"}
+  - {symbol: "000002.SZ", event_date: "1991-01-29", event_type: "ipo",    detail: "首次公开发行"}
+  - {symbol: "000002.SZ", event_date: "2024-01-10", event_type: "st",     detail: "风险警示"}
+
+# 区间式成分：expiry_date 为空表示仍在成分内。
+# 查询 as_of 用 effective_date <= as_of AND (expiry_date IS NULL OR expiry_date > as_of)
+index_constituents:
+  - {index_code: "000300.SH", symbol: "600519.SH", effective_date: "2024-01-02", weight: 0.30}
+  - {index_code: "000300.SH", symbol: "000001.SZ", effective_date: "2024-01-02", weight: 0.25}
+  - {index_code: "000300.SH", symbol: "600001.SH", effective_date: "2024-01-02", expiry_date: "2024-01-22", weight: 0.20, adjust_reason: "定期调整调出"}
+  - {index_code: "000300.SH", symbol: "688981.SH", effective_date: "2024-01-02", weight: 0.25}
+  - {index_code: "000300.SH", symbol: "300750.SZ", effective_date: "2024-01-22", weight: 0.20, adjust_reason: "定期调整调入"}
