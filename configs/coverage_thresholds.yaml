@@ -1,0 +1,29 @@
+# Coverage Ledger 阈值与源健康度权重（v0.5）
+# 改这里，不改代码；dashboard / health 的灯都从这里读。
+
+thresholds:
+  green: 0.95        # coverage_ratio >= 0.95 → 绿
+  yellow: 0.80       # >= 0.80 → 黄，否则红
+
+# 台账口径：只有 complete 计入 coverage_ratio 分子。
+# partial / suspect 单独列出供 gaps 追查，不混入覆盖率（避免「有脏数据就算有数据」）。
+status_weights:
+  complete: 1.0
+  partial: 0.0
+  suspect: 0.0
+  missing: 0.0
+
+health:
+  base_score: 100.0
+  error_penalty: 10.0     # 每次 manifest ERROR 扣分
+  warn_penalty: 2.0       # 每次 WARN 扣分
+  lag_penalty: 5.0        # 每天数据滞后扣分
+  drift_penalty: 5.0      # 每个未识别字段扣分
+  suspect_penalty: 1.0    # 台账里每个 suspect cell 扣分（派生层用）
+  stale_days: 5           # 超过这个天数算滞后
+
+gaps:
+  default_limit: 20
+  # auto-gaps 只自动补这四类；financial 是「单一基准日快照」，
+  # 自动重跑会用错误的 --end 把数据截断得更早，因此只给可执行提示。
+  auto_types: [price, adj_price, universe, calendar]
