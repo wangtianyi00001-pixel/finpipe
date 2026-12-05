@@ -1,0 +1,47 @@
+# 回测引擎默认参数（v0.6）
+# 改这里，不改代码；CLI 的 --xxx 会覆盖对应项。
+
+engine:
+  initial_capital: 1000000.0
+  execution_delay: 1          # 信号 T → 成交 T+1（防前视偏差，最小 1）
+  execution_price: open       # open / close，均取后复权 *_bwd
+  commission_rate: 0.0003     # 双边佣金
+  slippage_bps: 2.0           # 滑点，基点；买加价、卖减价
+  allow_lookahead: false      # 仅教学对照；true 时 delay 可为 0，结果标 lookahead
+  rebalance_every: 1          # 每 N 个交易日调仓一次
+
+risk:
+  max_single_weight: 0.35     # 单票仓位上限
+  max_gross_weight: 0.95      # 总仓位上限（留 5% 现金）
+  daily_loss_limit: 0.05      # 单日净值回撤熔断，触发后当日不再开新仓
+  blacklist: []               # 禁止交易的标的
+
+# 内置策略参数
+strategies:
+  equal_weight:
+    enabled: true
+  momentum_topn:
+    enabled: true
+    lookback: 5              # 用 <= as_of 的 N 日动量
+    top_n: 3
+  pit_value_topn:
+    enabled: true
+    item: net_profit
+    numerator: net_profit
+    denominator: equity
+    top_n: 3
+    fallback: equal_weight   # 取不到 PIT 数据时的降级（绝不偷看）
+    allow_naive: false       # 教学开关：true 则用覆盖式表 naive_latest 偷看未来
+
+performance:
+  risk_free_rate: 0.0
+  trading_days_per_year: 252
+
+walk_forward:
+  train_days: 5
+  test_days: 3
+  step_days: 3
+  param_grid:                # 在 train 段选最优，在 test 段样本外评估
+    momentum_topn:
+      lookback: [3, 5]
+      top_n: [2, 3]
