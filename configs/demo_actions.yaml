@@ -1,0 +1,28 @@
+# 合成除权事件：DemoSource 据此在除权日让未复权价真实跳价，
+# DemoActionSource 据此产出 CorporateAction。两者共用一份配置，复权后价格应恢复连续。
+#
+# 字段说明：
+#   cash_div     每股现金红利（税前，元）
+#   bonus_ratio  送转比例（10送3 = 0.3）
+#   right_ratio  配股比例
+#   right_price  配股价（元）
+# 未填的字段按 0 处理。
+
+events:
+  - symbol: 600519.SH
+    ex_date: "2024-01-15"
+    event_type: cash
+    cash_div: 2.0
+
+  - symbol: 600519.SH
+    ex_date: "2024-01-25"
+    event_type: bonus
+    bonus_ratio: 0.3
+
+  - symbol: 000001.SZ
+    ex_date: "2024-01-18"
+    event_type: cash
+    cash_div: 0.5
+
+# 300750.SZ / 688981.SH 故意不配事件：用于验证「无除权时 F 恒为 1，
+# raw == fwd == bwd」这条基线。
