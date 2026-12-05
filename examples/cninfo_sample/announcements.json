@@ -1,0 +1,41 @@
+{
+  "note": "教学样例：自造的最小 XBRL 实例 + 自造公告元数据，非巨潮真实文件；仅用于验证解析链路。",
+  "expected_versions": {
+    "600519.SH|2023Q4|net_profit": 3,
+    "600519.SH|2023Q4|revenue": 3,
+    "600519.SH|2023Q4|total_assets": 3,
+    "600519.SH|2023Q4|equity": 3
+  },
+  "announcements": [
+    {
+      "announcement_id": "SAMPLE-600519-2023Q4-V1",
+      "symbol": "600519.SH",
+      "report_period": "2023Q4",
+      "announcement_time_ms": 1713110400000,
+      "statement_type": "annual",
+      "file": "600519_2023Q4_v1.xbrl",
+      "title": "2023年年度报告",
+      "url": "replay://teaching-sample"
+    },
+    {
+      "announcement_id": "SAMPLE-600519-2023Q4-V2",
+      "symbol": "600519.SH",
+      "report_period": "2023Q4",
+      "announcement_time_ms": 1724083200000,
+      "statement_type": "annual",
+      "file": "600519_2023Q4_v2.xbrl",
+      "title": "2023年年度报告（更正后）",
+      "url": "replay://teaching-sample"
+    },
+    {
+      "announcement_id": "SAMPLE-600519-2023Q4-V3",
+      "symbol": "600519.SH",
+      "report_period": "2023Q4",
+      "announcement_time_ms": 1744214400000,
+      "statement_type": "annual",
+      "file": "600519_2023Q4_v3.xbrl",
+      "title": "2024年年度报告（含上年数更正）",
+      "url": "replay://teaching-sample"
+    }
+  ]
+}
