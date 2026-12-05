@@ -1,0 +1,41 @@
+# 数据源开关与合规约束。改这里，不改代码。
+default_source: demo
+
+sources:
+  demo:
+    enabled: true
+    kind: synthetic
+    note: 无网络跑通全链路用
+
+  akshare:
+    enabled: true
+    kind: http_scrape
+    endpoint: stock_zh_a_hist
+    rate_limit_qps: 3
+    cache_ttl_seconds: 3600
+    allow_redistribute: false
+    note: 上游改版即断，必须保留 L0 raw 以便重放
+
+  baostock:
+    enabled: true
+    kind: official_free
+    update_schedule: "日K 17:30 / 复权因子 18:00 / 分钟K 20:00"
+    realtime: false
+    note: 免注册，仅历史；作为 akshare 的备用源（已实现：不复权、停牌日 L1 过滤、成交量单位=股）
+
+  tushare:
+    enabled: false
+    kind: licensed_token
+    token_env: TUSHARE_TOKEN
+    rate_limit_per_min: 200
+    note: 用户自带 token，仅本地缓存，禁止再分发
+
+  cninfo:
+    enabled: false
+    kind: pdf_xbrl
+    parser: [arelle, docling]
+    note: 公告/财报按披露日建 PIT 索引
+
+quality:
+  cross_source_tolerance: 0.005   # 跨源收盘价差异 > 0.5% 告警
+  min_coverage_ratio: 0.98        # 单票覆盖率低于此值进 coverage ledger
