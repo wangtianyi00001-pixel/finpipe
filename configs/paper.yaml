@@ -1,0 +1,29 @@
+# 模拟盘与实盘合规闸门（v0.8）
+# 改这里，不改代码。账户状态全部落盘，本文件不存任何持仓/现金。
+
+account:
+  account_id: paper-001
+  initial_capital: 1000000.0
+  strategy: momentum_topn
+  lookback_days: 30         # 增量推进时 feed 的载入窗口（需覆盖策略 lookback）
+  start_date: 2024-01-02    # 账户起始日；--reset 从这里重建
+
+# 撮合口径与 configs/backtest.yaml 保持一致，便于逐日对账。
+# 覆盖项只写需要覆盖的字段，其余直接复用 BacktestConfig。
+engine:
+  execution_delay: 1        # 硬约束：模拟盘最小 1，不允许 delay=0 前视
+  execution_price: open
+  rebalance_every: 1
+
+# 实盘合规闸门：**默认全关**。本版本不实现任何真实下单能力，
+# 所有实盘路径都是「闸门 + 存根 + 拒绝」，见《模拟盘与实盘执行层.md》。
+live:
+  enabled: false
+  require_env: FINPIPE_LIVE_ENABLED
+  require_explicit_ack: true
+  kill_switch_file: data/meta/LIVE_KILL_SWITCH
+  brokers: [qmt, ptrade]     # 均为存根，只读接口待资质审核后接入
+  max_order_amount: 50000.0
+  max_daily_amount: 200000.0
+  allowed_symbols: []        # 空 = 白名单未配置，任何下单都拒绝
+  require_paper_days: 60     # 模拟盘需跑满 N 个交易日才允许讨论实盘
