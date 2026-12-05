@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 教学样例：自造的最小 XBRL 实例文档，非巨潮真实文件，禁止当作真财报使用。 -->
+<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance"
+            xmlns:xbrldi="http://xbrl.org/2006/xbrldi"
+            xmlns:cas="http://www.cas.org.cn/2010/cas"
+            xmlns:iso4217="http://www.xbrl.org/2003/iso4217">
+  <xbrli:context id="FY2023">
+    <xbrli:entity><xbrli:identifier scheme="http://www.cninfo.com.cn">600519.SH</xbrli:identifier></xbrli:entity>
+    <xbrli:period>
+      <xbrli:startDate>2023-01-01</xbrli:startDate><xbrli:endDate>2023-12-31</xbrli:endDate>
+    </xbrli:period>
+  </xbrli:context>
+  <!-- 带维度成员的上下文：分部收入，必须被跳过，不能当合并数 -->
+  <xbrli:context id="SEG_A">
+    <xbrli:entity>
+      <xbrli:identifier scheme="http://www.cninfo.com.cn">600519.SH</xbrli:identifier>
+      <xbrli:segment>
+        <xbrldi:explicitMember dimension="cas:SegmentAxis">cas:SegmentA</xbrldi:explicitMember>
+      </xbrli:segment>
+    </xbrli:entity>
+    <xbrli:period><xbrli:instant>2023-12-31</xbrli:instant></xbrli:period>
+  </xbrli:context>
+  <xbrli:unit id="CNY"><xbrli:measure>iso4217:CNY</xbrli:measure></xbrli:unit>
+  <cas:NetProfitAttributableToParentCompanyOwner contextRef="FY2023" unitRef="CNY" decimals="-8">73500000000</cas:NetProfitAttributableToParentCompanyOwner>
+  <cas:OperatingRevenue contextRef="FY2023" unitRef="CNY" decimals="-8">150500000000</cas:OperatingRevenue>
+  <cas:Assets contextRef="FY2023" unitRef="CNY" decimals="-8">272000000000</cas:Assets>
+  <cas:EquityAttributableToOwnersOfParent contextRef="FY2023" unitRef="CNY" decimals="-8">215000000000</cas:EquityAttributableToOwnersOfParent>
+  <cas:OperatingRevenue contextRef="SEG_A" unitRef="CNY" decimals="-8">99900000000</cas:OperatingRevenue>
+  <cas:UnmappedExampleItem contextRef="FY2023" unitRef="CNY" decimals="-8">12300000000</cas:UnmappedExampleItem>
+</xbrli:xbrl>
