@@ -1,0 +1,54 @@
+# 巨潮 / 企业会计准则通用分类标准 → finpipe item 枚举
+# 上游元素名或中文标签变化时改这里，不改解析代码（ADR-032）。
+# 匹配优先级：exact_local_name > chinese_label > regex（默认关闭）。
+# unit_scale：从「元」换算到 configs/cninfo.yaml 的 value_unit（默认亿元）。
+
+version: "1.0"
+default_unit_scale: 100000000.0   # 元 → 亿元（1e8）
+fallback_regex: false             # 关闭模糊匹配，避免把附注科目误当主表科目
+
+items:
+  net_profit:
+    description: 归属于母公司股东的净利润
+    exact_local_name:
+      - NetProfitAttributableToParentCompanyOwner
+      - NetProfitAttributableToOwnersOfParent
+      - ProfitLossAttributableToOwnersOfParent
+      - NetProfitAttributableToParent
+      - NetProfit
+      - ProfitLoss
+    chinese_label:
+      - 归属于母公司股东的净利润
+      - 归属于母公司所有者的净利润
+      - 归属于母公司普通股股东的净利润
+      - 归母净利润
+      - 净利润
+  revenue:
+    description: 营业总收入 / 营业收入
+    exact_local_name:
+      - OperatingRevenue
+      - TotalOperatingRevenue
+      - Revenue
+      - RevenueFromSaleOfGoodsOrRenderingOfServices
+      - OperatingIncome
+    chinese_label:
+      - 营业总收入
+      - 营业收入
+      - 一、营业总收入
+  total_assets:
+    description: 资产总计
+    exact_local_name: [Assets, TotalAssets, AssetsTotal]
+    chinese_label: [资产总计, 资产合计]
+  equity:
+    description: 归属于母公司所有者权益合计
+    exact_local_name:
+      - EquityAttributableToOwnersOfParent
+      - TotalShareholdersEquityAttributableToParent
+      - Equity
+      - TotalEquity
+      - OwnersEquity
+    chinese_label:
+      - 归属于母公司所有者权益合计
+      - 归属于母公司股东权益合计
+      - 所有者权益合计
+      - 股东权益合计
