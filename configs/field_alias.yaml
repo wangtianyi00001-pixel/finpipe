@@ -1,0 +1,16 @@
+# 上游字段漂移统一映射为 L1 bronze 标准字段。
+# 新增上游只需在这里加一行，不要动 normalize.py 的代码。
+canonical: [symbol, trade_date, open, high, low, close, volume, amount]
+
+aliases:
+  symbol:      [代码, 股票代码, code, ts_code, 证券代码]
+  trade_date:  [日期, 交易日期, date, trade_date, 时间]
+  open:        [开盘, 开盘价, open]
+  high:        [最高, 最高价, high]
+  low:         [最低, 最低价, low]
+  close:       [收盘, 收盘价, close, 最新价, closingPrice]
+  volume:      [成交量, 成交量(手), vol, volume]
+  amount:      [成交额, 成交金额, amount, turnover]
+
+# 单位换算按「数据源」在 normalize.SOURCE_VOLUME_SCALE 里统一处理，
+# 不在这里配，避免别名层与源层双重放大。
