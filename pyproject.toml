@@ -1,0 +1,30 @@
+[project]
+name = "finpipe"
+version = "0.9.1"
+description = "本地优先的 A 股研究数仓中间件：可复现、可审计、带血缘"
+requires-python = ">=3.10"
+dependencies = [
+    "pyarrow>=15.0",
+    "duckdb>=1.0",
+    "polars>=1.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+sources = ["akshare>=1.14", "baostock>=0.8", "tushare>=1.4"]
+mcp = ["mcp>=1.0"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+finpipe = "finpipe.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["finpipe*"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
