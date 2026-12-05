@@ -1,0 +1,41 @@
+# 巨潮真实财务源（v0.9）
+# 默认「离线回放」：从 data/raw/cninfo/ 读已下载公告 + XBRL 实例文档。
+# 联网下载默认关闭，需显式开启并自行确认站点 ToS / 访问频率。
+
+mode: replay              # replay（离线回放，默认） / fetch（联网，需 enabled=true）
+
+fetch:
+  enabled: false          # 总开关；改 true 还需 FINPIPE_CNINFO_FETCH=1
+  require_env: FINPIPE_CNINFO_FETCH
+  base_url: https://www.cninfo.com.cn
+  query_path: /new/hisAnnouncement/query
+  top_search_path: /new/information/topSearch/query
+  static_base: https://static.cninfo.com.cn/
+  column: szse            # szse（深/北）/ sse（沪）；按 symbol 后缀自动覆盖
+  tab_name: fulltext
+  page_size: 30
+  max_pages: 10
+  request_interval_sec: 1.5   # 遵守站点访问频率，禁止并发刷
+  timeout_sec: 20
+  user_agent: "finpipe/0.9 (research; contact: local)"
+  # 报告类别白名单：只收定期报告，不收临时公告
+  category_keywords: [年度报告, 半年度报告, 第一季度报告, 第三季度报告]
+  # 标题命中这些词的公告视为「更正/补充」，作为新版本追加
+  restatement_keywords: [更正, 修订, 补充, 更正后, 修订版]
+
+replay:
+  dir: raw/cninfo                    # 相对 FINPIPE_HOME（即 data/）；也可绝对路径
+  meta_file: announcements.json     # 公告元数据（披露日 / 报告期 / 公告编号）
+  xbrl_ext: [.xml, .xbrl, .ixbrl, .html]
+  pdf_ext: [.pdf]
+  strict: true              # 缺披露日 / 未映射科目 / 解析失败 → 显式报错，绝不静默降级
+  allow_pdf_fallback: false # PDF 需 Docling/pdftotext，未装则记 WARN 并跳过（不伪造）
+
+parse:
+  value_unit: 亿元
+  unit_scale: 100000000.0  # 元 → 亿元；与 alias 表 default_unit_scale 一致
+  skip_dimensional: true    # 跳过带维度成员的事实（分部/产品明细不能当合并数）
+  require_disclose_date: true
+  # disclosure_date 一律取公告元数据 announcementTime（毫秒，UTC+8 换算），
+  # 绝不用文件 mtime、报告期结束日或抓取时间。
+  timezone: Asia/Shanghai
