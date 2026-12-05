@@ -1,0 +1,64 @@
+# 调度与告警（v0.7）
+# 核心用法：系统 cron / systemd timer 每个交易日 18:00 调一次
+#   `python -m finpipe schedule`（即一次 tick），由本文件决定跑什么、何时不跑。
+# 零重依赖：不引入 APScheduler；`schedule-start` 只是可选的本地 loop。
+# 改这里，不改代码。
+
+scheduler:
+  timezone: Asia/Shanghai
+  calendar_aware: true       # 只在真实交易日触发（读 silver_trade_calendar）
+  allow_offday: false        # true 才允许非交易日强跑（仅应急，给 WARN）
+  lookback_days: 30          # 滚动窗口：coverage / backtest 都用 [end-N, end]
+  max_retries: 2             # 单个任务失败后的重试次数
+  retry_backoff_seconds: 0   # 重试间隔（演示默认 0，生产可调）
+  fail_fast: true            # 前置任务失败 → 依赖它的任务 skipped
+  strategies:                # backtest_refresh 要刷的策略
+    - equal_weight
+    - momentum_topn
+    - pit_value_topn
+
+# 任务按列表顺序执行；depends_on 只做「前置失败则跳过」的门禁，不做拓扑排序。
+  source: akshare           # 行情刷新源；失败按 fallback_source 降级
+  fallback_source: baostock
+  symbols: [600519.SH, 000001.SZ]
+  refresh_days: 10          # 每次刷新回看多少天（补洞用）
+tasks:
+  - name: quote_refresh
+    kind: refresh
+    enabled: true
+    depends_on: []
+  - name: coverage_refresh
+    kind: coverage
+    enabled: true
+    depends_on: [quote_refresh]
+  - name: backtest_refresh
+    kind: backtest
+    enabled: true
+    depends_on: [coverage_refresh]
+  - name: health_check
+    kind: health
+    enabled: true
+    depends_on: [coverage_refresh]
+  # 模拟盘推进：代码已打通，但默认关闭。账户事实只追加、历史不可改写，
+  # 与「通用派生层刷新」语义不同，不应被会 --force 的调度 tick 隐式驱动。
+  # 要按交易日自动推进，把 enabled 改成 true（建议同时保证 cron 单实例）。
+  - name: paper_tick
+    kind: paper
+    enabled: false
+    depends_on: [backtest_refresh]
+
+alerts:
+  # 告警永远落盘（可审计）；channels 只控制「通知」是否发出。
+  channels: [console, file]
+  webhook_url: null          # 配了才启用 webhook 通道（存根，默认不发网络请求）
+  cooldown_minutes: 30       # 同 dedup_key 在此窗口内不再重复通知
+  escalate_after: 3          # 同 (rule,target) 累计出现 N 次 → 升级到 CRITICAL
+  stale_days: 5              # 源健康度滞后超过此天数 → data_stale
+  rules:
+    task_failed: ERROR
+    coverage_red: ERROR
+    coverage_yellow: WARN
+    backtest_error: ERROR
+    data_stale: WARN
+    offday_forced: WARN
+    paper_reconcile_drift: ERROR
